@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Report MELI · Bamaq — Julho 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ml-yellow:#FFE600; --ml-blue:#3483FA; --ml-blue-d:#2968c8;
+    --ink:#1a1a2e; --muted:#6b7280; --bg:#f4f6fb; --card:#ffffff;
+    --green:#00a650; --red:#e63946; --border:#e6e9f0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+  .wrap{max-width:1280px;margin:0 auto;padding:24px 20px 60px}
+  header{background:linear-gradient(120deg,#1a1a2e 0%,#2968c8 100%);border-radius:18px;padding:26px 30px;color:#fff;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;background:var(--ml-yellow);opacity:.15;border-radius:50%}
+  header h1{font-size:1.6rem;font-weight:800;letter-spacing:-.5px}
+  header .sub{opacity:.85;margin-top:4px;font-size:.95rem}
+  .pill{display:inline-block;background:var(--ml-yellow);color:#1a1a2e;font-weight:700;font-size:.75rem;padding:4px 12px;border-radius:20px;margin-top:12px}
+  .gen{position:absolute;right:24px;bottom:18px;font-size:.72rem;opacity:.7}
+
+  /* Tabs */
+  .tabbar{display:flex;gap:10px;margin:20px 0 6px;flex-wrap:wrap}
+  .tabbar button{flex:1;min-width:240px;border:2px solid var(--border);background:#fff;color:var(--muted);
+    font-size:.98rem;font-weight:700;padding:16px 18px;border-radius:14px;cursor:pointer;transition:.18s;text-align:left;line-height:1.25}
+  .tabbar button .t-sub{display:block;font-size:.76rem;font-weight:500;opacity:.75;margin-top:2px}
+  .tabbar button:hover{border-color:var(--ml-blue)}
+  .tabbar button.active{background:var(--ml-blue);color:#fff;border-color:var(--ml-blue);box-shadow:0 6px 18px rgba(52,131,250,.28)}
+  .tabbar button.active .t-sub{opacity:.9}
+
+  .tabpane{display:none}
+  .tabpane.show{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  h2.section{font-size:1.05rem;font-weight:800;margin:26px 0 14px;color:var(--ink);display:flex;align-items:center;gap:10px}
+  h2.section::before{content:"";width:5px;height:20px;background:var(--ml-blue);border-radius:3px}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:6px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(20,30,60,.04)}
+  .kpi .label{font-size:.78rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+  .kpi .val{font-size:1.55rem;font-weight:800;margin-top:6px;color:var(--ink)}
+  .kpi .fc{font-size:.76rem;color:var(--muted);margin-top:5px}
+  .kpi .fc b{color:var(--ml-blue-d)}
+  .kpi.accent{background:linear-gradient(135deg,#fffbe6,#fff);border-color:#ffe600}
+
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 18px 14px;box-shadow:0 1px 3px rgba(20,30,60,.04)}
+  .card h3{font-size:.95rem;font-weight:700;margin-bottom:4px}
+  .card .hint{font-size:.78rem;color:var(--muted);margin-bottom:12px}
+  .chart-box{position:relative;height:300px}
+  .chart-box.tall{height:340px}
+
+  .toggles{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .toggles button{border:1px solid var(--border);background:#fff;color:var(--muted);font-size:.78rem;font-weight:600;padding:6px 12px;border-radius:20px;cursor:pointer;transition:.15s}
+  .toggles button.active{background:var(--ml-blue);color:#fff;border-color:var(--ml-blue)}
+  .toggles button:hover{border-color:var(--ml-blue)}
+
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--border)}
+  th:first-child,td:first-child{text-align:left}
+  thead th{font-size:.72rem;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);cursor:pointer;user-select:none}
+  thead th:hover{color:var(--ml-blue)}
+  tbody tr:hover{background:#f8fafd}
+  td.pos{color:var(--green);font-weight:600}
+  .foot{margin-top:36px;font-size:.76rem;color:var(--muted);border-top:1px solid var(--border);padding-top:16px}
+  .note{background:#fff8e6;border:1px solid #ffe08a;border-radius:12px;padding:12px 16px;font-size:.8rem;color:#7a5b00;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Report MELI · Grupo Bamaq</h1>
+    <div class="sub">Performance de mídia, funil de propostas e geração de leads — Consórcio</div>
+    <span class="pill">📅 Julho 2026 · dados até 24-jul</span>
+    <div class="gen" id="genstamp"></div>
+  </header>
+
+  <!-- ===== TABS ===== -->
+  <div class="tabbar">
+    <button id="btn-funil" class="active" onclick="showTab('funil')">
+      Funil Click Off
+      <span class="t-sub">Bamaq Digital · mídia paga, propostas e campanhas</span>
+    </button>
+    <button id="btn-leads" onclick="showTab('leads')">
+      Geração de Lead
+      <span class="t-sub">Loja Oficial · contatos, canais e anúncios</span>
+    </button>
+  </div>
+
+  <!-- ============ TAB 1: FUNIL CLICK OFF ============ -->
+  <div id="tab-funil" class="tabpane show">
+    <h2 class="section">Funil de propostas</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Propostas Geradas</div><div class="val">12</div><div class="fc">Forecast: <b>16</b></div></div>
+      <div class="kpi"><div class="label">Propostas Aceitas</div><div class="val">6</div><div class="fc">Forecast: <b>8</b> · taxa 50%</div></div>
+      <div class="kpi"><div class="label">Propostas Alocadas</div><div class="val">1</div><div class="fc">Forecast: <b>1</b></div></div>
+      <div class="kpi accent"><div class="label">Valor Produção</div><div class="val">R$ 8.240</div><div class="fc">Forecast: <b>R$ 11.106</b></div></div>
+      <div class="kpi"><div class="label">Faturamento 1ª parc.</div><div class="val">R$ 64,89</div><div class="fc">Forecast: <b>R$ 87,46</b></div></div>
+      <div class="kpi"><div class="label">ROAS</div><div class="val">0,28</div><div class="fc">CAC: R$ 29.442</div></div>
+    </div>
+
+    <h2 class="section">Mídia paga</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Impressões</div><div class="val">4,51 M</div><div class="fc">Forecast: <b>6,09 M</b></div></div>
+      <div class="kpi"><div class="label">Cliques</div><div class="val">11.408</div><div class="fc">Forecast: <b>15.376</b></div></div>
+      <div class="kpi"><div class="label">CTR médio</div><div class="val">0,25%</div><div class="fc">cliques ÷ impressões</div></div>
+      <div class="kpi accent"><div class="label">Custo total</div><div class="val">R$ 29.442</div><div class="fc">Forecast: <b>R$ 39.683</b></div></div>
+      <div class="kpi"><div class="label">CPC médio</div><div class="val">R$ 2,58</div><div class="fc">custo ÷ cliques</div></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card">
+        <h3>Evolução diária — mídia</h3>
+        <div class="hint">Selecione a métrica</div>
+        <div class="toggles" id="mediaToggles"></div>
+        <div class="chart-box"><canvas id="mediaDaily"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Eficiência diária</h3>
+        <div class="hint">CTR (%) vs CPC (R$) por dia</div>
+        <div class="chart-box"><canvas id="effDaily"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="section">Desempenho por campanha</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Investimento por campanha</h3>
+        <div class="hint">Valor gasto (R$)</div>
+        <div class="chart-box tall"><canvas id="campSpend"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Propostas por linha de produto</h3>
+        <div class="hint">Geradas · Aceitas · Alocadas</div>
+        <div class="chart-box tall"><canvas id="campProp"></canvas></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>Detalhe das campanhas</h3>
+      <div class="hint">Clique nos cabeçalhos para ordenar</div>
+      <table id="campTable">
+        <thead><tr>
+          <th data-k="nome">Campanha</th><th data-k="ger">Ger.</th><th data-k="ace">Aceit.</th>
+          <th data-k="alo">Aloc.</th><th data-k="prod">Produção</th><th data-k="gasto">Gasto</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ TAB 2: GERAÇÃO DE LEAD ============ -->
+  <div id="tab-leads" class="tabpane">
+    <h2 class="section">Contatos & leads</h2>
+    <div class="kpis">
+      <div class="kpi accent"><div class="label">Contatos (Loja Oficial)</div><div class="val">239</div><div class="fc">Forecast: <b>322</b></div></div>
+      <div class="kpi"><div class="label">Leads em julho</div><div class="val">273</div><div class="fc">base total: <b>421</b> (inclui jun/mai)</div></div>
+      <div class="kpi"><div class="label">Via WhatsApp</div><div class="val">417</div><div class="fc">99% da base</div></div>
+      <div class="kpi"><div class="label">Ligações</div><div class="val">3</div><div class="fc">+ 1 via Pergunta</div></div>
+      <div class="kpi"><div class="label">Sessões no bot (BOTTT)</div><div class="val">4.720</div><div class="fc">volume de atendimento</div></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card">
+        <h3>Leads por dia — julho</h3>
+        <div class="hint">Contatos únicos por dia</div>
+        <div class="chart-box"><canvas id="leadsDaily"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Leads por canal de contato</h3>
+        <div class="hint">Distribuição na base completa</div>
+        <div class="chart-box"><canvas id="leadsChannel"></canvas></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>Top 10 anúncios por volume de leads</h3>
+      <div class="hint">Anúncios que mais geraram contatos</div>
+      <div class="chart-box tall"><canvas id="topAds"></canvas></div>
+    </div>
+
+    <div class="note">
+      🔒 <b>Privacidade:</b> as bases de leads contêm dados pessoais (nome, telefone, e-mail). Este painel exibe
+      <b>apenas agregações</b> — nenhum dado individual é reproduzido. As abas <i>Base_MELI</i> e <i>Base_MELI Loja Oficial</i>
+      são espelhadas (mesmos 421 registros).
+    </div>
+  </div>
+
+  <div class="foot">
+    Fonte: planilha <b>Report_MELI</b> (Google Sheets) · abas Análise_Geral_Julho, Campanha, Base_MELI, Base_MELI Loja Oficial, BOTTT.<br>
+    Séries diárias de custo/impressões/cliques usam os valores exibidos na planilha (arredondados); os KPIs de total usam os totais oficiais da aba de análise.
+  </div>
+</div>
+
+<script>
+const DIAS = Array.from({length:31},(_,i)=>i+1);
+const D = {
+  impressoes:[0,0,0,0,0,0,52594,46957,136222,211078,212185,208755,242717,264912,280454,299039,325772,330666,322441,463799,87175,522174,507936,0,0,0,0,0,0,0,0],
+  cliques:[0,0,0,0,0,0,105,95,284,488,529,605,604,662,652,856,838,920,917,1171,196,1351,1135,0,0,0,0,0,0,0,0],
+  custo:[0,0,0,0,0,0,1369,1157,1154,1294,1301,1279,1762,1977,1609,1588,1773,1760,1707,3366,518,2973,2858,0,0,0,0,0,0,0,0],
+  geradas:[0,0,0,0,0,0,0,0,2,4,3,2,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],
+  aceitas:[0,0,0,0,0,0,0,0,1,1,2,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0]
+};
+const LEADS_DIA=[3,5,8,3,3,10,6,3,10,15,2,7,8,5,8,15,12,13,13,15,32,40,34,3,0,0,0,0,0,0,0];
+const CANAIS={"WhatsApp":417,"Ligações":3,"Pergunta":1};
+const TOP_ADS=[
+  ["Consórcio Veículo Bamaq · R$ 30 Mil",75],
+  ["Consórcio Automóveis Bamaq · R$ 60 Mil",60],
+  ["Consórcio Veículo Bamaq · R$ 50 Mil",43],
+  ["Consórcio Veículo Bamaq · R$ 100 Mil",39],
+  ["Consórcio Veículo Bamaq · R$ 80 Mil",37],
+  ["Consórcio Imóvel Bamaq · R$ 200 Mil",36],
+  ["Consórcio Imóvel Bamaq · R$ 139 Mil",32],
+  ["Consórcio Imóvel Bamaq · R$ 150 Mil",19],
+  ["Consórcio Automóveis Bamaq",8],
+  ["Consórcio Moto Bamaq",7]
+];
+const CAMP=[
+  {nome:"Imóveis · Remarketing",ger:0,ace:0,alo:0,prod:0,gasto:481.05},
+  {nome:"Imóveis · Lookalike",ger:0,ace:0,alo:0,prod:0,gasto:398.98},
+  {nome:"Imóveis · Palavras Chave",ger:0,ace:0,alo:0,prod:0,gasto:0.97},
+  {nome:"Imóveis · Interesse",ger:1,ace:0,alo:0,prod:0,gasto:1665.87},
+  {nome:"Motos · Remarketing",ger:0,ace:0,alo:0,prod:0,gasto:408.51},
+  {nome:"Motos · Lookalike",ger:2,ace:1,alo:1,prod:8240,gasto:1664.28},
+  {nome:"Motos · Palavras Chave",ger:0,ace:0,alo:0,prod:0,gasto:2.05},
+  {nome:"Motos · Interesse",ger:0,ace:0,alo:0,prod:0,gasto:1665.33},
+  {nome:"Carros · Remarketing",ger:4,ace:3,alo:0,prod:0,gasto:1670.37},
+  {nome:"Carros · Lookalike",ger:2,ace:0,alo:0,prod:0,gasto:1663.50},
+  {nome:"Carros · Palavras Chave",ger:0,ace:0,alo:0,prod:0,gasto:4.09},
+  {nome:"Carros · Interesse",ger:3,ace:1,alo:0,prod:0,gasto:1665.74}
+];
+
+document.getElementById("genstamp").textContent="Gerado em "+new Date().toLocaleString("pt-BR");
+const BLUE="#3483FA",YEL="#FFC400",INK="#1a1a2e",GREEN="#00a650",RED="#e63946";
+const brl=n=>"R$ "+n.toLocaleString("pt-BR",{minimumFractionDigits:0,maximumFractionDigits:0});
+Chart.defaults.font.family="-apple-system,Segoe UI,Roboto,sans-serif";
+Chart.defaults.color="#6b7280";
+const gridcfg={grid:{color:"#eef1f6"}};
+
+/* ---- Tab switching (lazy chart build so hidden canvases render correctly) ---- */
+const built={funil:false,leads:false};
+function showTab(id){
+  ["funil","leads"].forEach(t=>{
+    document.getElementById("tab-"+t).classList.toggle("show",t===id);
+    document.getElementById("btn-"+t).classList.toggle("active",t===id);
+  });
+  if(id==="funil"&&!built.funil){buildFunil();built.funil=true;}
+  if(id==="leads"&&!built.leads){buildLeads();built.leads=true;}
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ================= TAB 1 ================= */
+function buildFunil(){
+  const mediaMeta={
+    impressoes:{label:"Impressões",color:BLUE,type:"line"},
+    cliques:{label:"Cliques",color:GREEN,type:"line"},
+    custo:{label:"Custo (R$)",color:RED,type:"bar"},
+    geradas:{label:"Propostas geradas",color:YEL,type:"bar"}
+  };
+  let curMetric="impressoes",mediaChart;
+  function drawMedia(){
+    const m=mediaMeta[curMetric];
+    const cfg={type:m.type,
+      data:{labels:DIAS,datasets:[{label:m.label,data:D[curMetric],borderColor:m.color,
+        backgroundColor:m.type==="bar"?m.color:m.color+"22",fill:m.type==="line",tension:.3,
+        borderWidth:2,pointRadius:2,borderRadius:4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+        tooltip:{callbacks:{title:i=>"Dia "+i[0].label+"/jul"}}},
+        scales:{x:{grid:{display:false}},y:{...gridcfg,beginAtZero:true}}}};
+    if(mediaChart)mediaChart.destroy();
+    mediaChart=new Chart(document.getElementById("mediaDaily"),cfg);
+  }
+  const tg=document.getElementById("mediaToggles");
+  Object.keys(mediaMeta).forEach(k=>{
+    const b=document.createElement("button");
+    b.textContent=mediaMeta[k].label;
+    if(k===curMetric)b.classList.add("active");
+    b.onclick=()=>{curMetric=k;[...tg.children].forEach(c=>c.classList.remove("active"));b.classList.add("active");drawMedia();};
+    tg.appendChild(b);
+  });
+  drawMedia();
+
+  const ctr=DIAS.map((_,i)=>D.impressoes[i]>0?+(D.cliques[i]/D.impressoes[i]*100).toFixed(3):null);
+  const cpc=DIAS.map((_,i)=>D.cliques[i]>0?+(D.custo[i]/D.cliques[i]).toFixed(2):null);
+  new Chart(document.getElementById("effDaily"),{
+    data:{labels:DIAS,datasets:[
+      {type:"line",label:"CTR (%)",data:ctr,yAxisID:"y",borderColor:BLUE,backgroundColor:BLUE+"22",tension:.3,borderWidth:2,pointRadius:2,spanGaps:true},
+      {type:"line",label:"CPC (R$)",data:cpc,yAxisID:"y1",borderColor:RED,backgroundColor:RED+"22",tension:.3,borderWidth:2,pointRadius:2,spanGaps:true}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+      plugins:{legend:{position:"bottom"},tooltip:{callbacks:{title:i=>"Dia "+i[0].label+"/jul"}}},
+      scales:{x:{grid:{display:false}},
+        y:{position:"left",title:{display:true,text:"CTR %"},beginAtZero:true,...gridcfg},
+        y1:{position:"right",title:{display:true,text:"CPC R$"},beginAtZero:true,grid:{drawOnChartArea:false}}}}
+  });
+
+  const campSorted=[...CAMP].sort((a,b)=>b.gasto-a.gasto);
+  new Chart(document.getElementById("campSpend"),{
+    type:"bar",
+    data:{labels:campSorted.map(c=>c.nome),datasets:[{data:campSorted.map(c=>c.gasto),
+      backgroundColor:campSorted.map(c=>c.prod>0?GREEN:BLUE),borderRadius:5}]},
+    options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>"R$ "+c.parsed.x.toLocaleString("pt-BR",{minimumFractionDigits:2})}}},
+      scales:{x:{...gridcfg,beginAtZero:true},y:{grid:{display:false},ticks:{font:{size:10}}}}}
+  });
+
+  const prods=["Imóveis","Motos","Carros"];
+  const byProd=p=>CAMP.filter(c=>c.nome.startsWith(p)).reduce((a,c)=>({ger:a.ger+c.ger,ace:a.ace+c.ace,alo:a.alo+c.alo}),{ger:0,ace:0,alo:0});
+  const pd=prods.map(byProd);
+  new Chart(document.getElementById("campProp"),{
+    type:"bar",
+    data:{labels:prods,datasets:[
+      {label:"Geradas",data:pd.map(x=>x.ger),backgroundColor:BLUE,borderRadius:4},
+      {label:"Aceitas",data:pd.map(x=>x.ace),backgroundColor:GREEN,borderRadius:4},
+      {label:"Alocadas",data:pd.map(x=>x.alo),backgroundColor:YEL,borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom"}},
+      scales:{x:{grid:{display:false}},y:{...gridcfg,beginAtZero:true,ticks:{precision:0}}}}
+  });
+
+  const tb=document.querySelector("#campTable tbody");
+  let sortK="gasto",sortAsc=false;
+  function renderTable(){
+    const rows=[...CAMP].sort((a,b)=>{
+      const av=a[sortK],bv=b[sortK];
+      if(typeof av==="string")return sortAsc?av.localeCompare(bv):bv.localeCompare(av);
+      return sortAsc?av-bv:bv-av;
+    });
+    tb.innerHTML=rows.map(c=>`<tr>
+      <td>${c.nome}</td><td>${c.ger||0}</td><td>${c.ace||0}</td><td>${c.alo||0}</td>
+      <td class="${c.prod>0?'pos':''}">${c.prod?brl(c.prod):'—'}</td>
+      <td>R$ ${c.gasto.toLocaleString("pt-BR",{minimumFractionDigits:2})}</td></tr>`).join("");
+  }
+  document.querySelectorAll("#campTable th").forEach(th=>{
+    th.onclick=()=>{const k=th.dataset.k;if(k===sortK)sortAsc=!sortAsc;else{sortK=k;sortAsc=false;}renderTable();};
+  });
+  renderTable();
+}
+
+/* ================= TAB 2 ================= */
+function buildLeads(){
+  new Chart(document.getElementById("leadsDaily"),{
+    type:"bar",
+    data:{labels:DIAS,datasets:[{label:"Leads",data:LEADS_DIA,backgroundColor:BLUE,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      tooltip:{callbacks:{title:i=>"Dia "+i[0].label+"/jul"}}},
+      scales:{x:{grid:{display:false}},y:{...gridcfg,beginAtZero:true}}}
+  });
+  new Chart(document.getElementById("leadsChannel"),{
+    type:"doughnut",
+    data:{labels:Object.keys(CANAIS),datasets:[{data:Object.values(CANAIS),
+      backgroundColor:[GREEN,BLUE,YEL],borderWidth:2,borderColor:"#fff"}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:"60%",plugins:{legend:{position:"bottom"}}}
+  });
+  new Chart(document.getElementById("topAds"),{
+    type:"bar",
+    data:{labels:TOP_ADS.map(a=>a[0]),datasets:[{data:TOP_ADS.map(a=>a[1]),backgroundColor:YEL,borderRadius:5}]},
+    options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{...gridcfg,beginAtZero:true},y:{grid:{display:false},ticks:{font:{size:11}}}}}
+  });
+}
+
+/* build first tab on load */
+buildFunil();built.funil=true;
+</script>
+</body>
+</html>
